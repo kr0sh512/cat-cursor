@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+#if NETFRAMEWORK
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+#endif
 using System.Linq;
 using static M;
 
@@ -128,6 +130,7 @@ static class Toys
     }
     public static bool Happy(this Plaything toy, float t) => toy == Plaything.mouse ? t % 5.6f > 3.2f && t % 5.6f < 4.6f : toy == Plaything.fish && t % 6.4f > 2.6f && t % 6.4f < 5.3f;
 
+#if NETFRAMEWORK
     // ---- drawings. Canvas units, y up.
     public static void Draw(Graphics g, Animator a)
     {
@@ -219,4 +222,5 @@ static class Toys
             o.Save(path, ImageFormat.Png);
         }
     }
+#endif
 }

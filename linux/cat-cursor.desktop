@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Cat Cursor
+Comment=An animated companion that follows your pointer on Wayland
+Comment[ru]=Анимированный питомец, который следует за указателем в Wayland
+Exec=cat-cursor
+Icon=cat-cursor
+Categories=Utility;GTK;
+Terminal=false
+Actions=Quit;
+
+[Desktop Action Quit]
+Name=Quit Cat Cursor
+Name[ru]=Выйти из Cat Cursor
+Exec=cat-cursor --quit

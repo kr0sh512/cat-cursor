@@ -22,7 +22,11 @@ float hash(float2 p) { return frac(sin(dot(p, float2(41.3, 289.1))) * 43758.5); 
 
 float4 shade(float2 at) {
     float s = u.view.x, aa = 1.3 / s;
+#ifdef CAT_OPENGL
+    float2 p = at / s; // OpenGL already supplies fragment coordinates from the bottom left.
+#else
     float2 p = float2(at.x, u.view.y - at.y) / s;
+#endif
     int n = int(u.view.z);
     float D = 1e3, best = -1e4, nearest = 1e3, S = 1e3, dh = 1e3, headZ = -1e4, dl = 1e3, legZ = -1e4;
     float dEar = 1e3, dEar2 = 1e3, contact = 1e3; int win = 0, near = 0; float wt = 0, nt = 0; float3 nrm = float3(0, 0, 1);

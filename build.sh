@@ -1,5 +1,9 @@
-#!/bin/zsh
-# Builds "Cat Cursor.app", zips it for download, and installs it in ~/Applications (skip with --no-install).
+#!/bin/sh
+if [ "$(uname -s)" = Linux ]; then
+  exec make -C "$(dirname "$0")/linux" "$@"
+fi
+# The Mac build uses zsh arrays and glob qualifiers.
+if [ -z "${ZSH_VERSION:-}" ]; then exec /bin/zsh "$0" "$@"; fi
 set -euo pipefail
 cd "$(dirname "$0")"
 APP="build/Cat Cursor.app"
