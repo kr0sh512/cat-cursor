@@ -10,6 +10,40 @@ Your mouse pointer, replaced by a little cat that runs after your mouse. Or a fo
 
 [Watch the video](https://github.com/brocketdesign/cat-cursor/releases/latest/download/cat-cursor-square.mp4)
 
+## Linux (Wayland)
+
+**[Download the latest Arch Linux package (x86_64)](https://github.com/kr0sh512/cat-cursor/releases/latest/download/cat-cursor-x86_64.pkg.tar.zst)** · [SHA256](https://github.com/kr0sh512/cat-cursor/releases/latest/download/cat-cursor-x86_64.pkg.tar.zst.sha256)
+
+Install or update from GitHub Releases:
+
+```bash
+base=https://github.com/kr0sh512/cat-cursor/releases/latest/download
+pkg=cat-cursor-x86_64.pkg.tar.zst
+curl -fLO "$base/$pkg" &&
+curl -fLO "$base/$pkg.sha256" &&
+sha256sum -c "$pkg.sha256" &&
+sudo pacman -U "./$pkg"
+```
+
+The checksum detects a corrupted download, not a forged release. The package is not signed. To build it locally instead, install `base-devel` and run `cd linux && makepkg -si` from this checkout.
+
+Launch **Cat Cursor** from the app menu or run `cat-cursor`.
+
+* **Hyprland:** starts following the pointer using the compositor's `cursorpos` IPC.
+* **niri 26.04:** choose **Turn on** to allow local PipeWire ScreenCast streams on all active monitors. This requires a niri session with the Mutter ScreenCast D-Bus service and PipeWire 1.4.8 or newer. The compositor renders screen frames and shows a casting indicator. Cat Cursor only reads pointer metadata; it never maps, stores or sends screen pixels. **Turn off** or quit to stop the streams.
+
+Choose a character, size, toy, naps and sounds in the window. **Hide Cat Cursor** hides the controls; launch it again to bring them back. Closing the window quits. Settings are saved in `$XDG_CONFIG_HOME/cat-cursor/settings.ini` (normally `~/.config/cat-cursor/settings.ini`).
+
+For a compositor startup command use `cat-cursor --background` on Hyprland, or `cat-cursor --background --allow-screencast` on niri if you consent to casting each time. `cat-cursor --quit` stops it.
+
+The click-through overlay needs OpenGL 4.3. It leaves the system pointer visible and does not change your cursor theme. Mouse taps, dragging and scrolling are optional: they work only with existing read access to mouse event devices. No root access, keyboard monitoring or input grabs are needed. The Linux controls cover the built-in characters, not the Mac/Windows style editor or throwable yarn.
+
+To build without packaging, use `./build.sh` and run `linux/bin/release/cat-cursor`. For a system install use `sudo make -C linux install` (default prefix `/usr/local`). Build dependencies: GNU Make 4.3+, a C compiler, pkg-config, .NET 10 SDK, `glslc` and `spirv-cross`, plus development files for GTK 3, gtk-layer-shell, libepoxy, PipeWire, json-c, libevdev, libudev and libcanberra.
+
+### Publishing an Arch release
+
+GitHub Actions builds and checks the package on every push. To publish from `main`, push a new tag such as `git tag v1.4.1 && git push origin v1.4.1`. The `vMAJOR.MINOR.PATCH` tag sets the package version. Only a successful tagged build publishes the package and its SHA256 file to GitHub Releases. The download URLs above stay the same.
+
 ## Install on a Mac
 
 1. Download and open the zip, then drag **Cat Cursor** to your Applications folder.

@@ -1,0 +1,66 @@
+name: Arch Linux
+on: push
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: linux
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build, check and runtime dependencies
+        run: |
+          useradd -m builder
+          chown builder:builder .
+          deps=$(runuser -u builder -- makepkg --printsrcinfo)
+          mapfile -t packages < <(awk '$1 ~ /^(make|check)?depends$/ {print $3}' <<< "$deps")
+          pacman -Syu --needed --noconfirm "${packages[@]}"
+      - name: Build and check the package as an unprivileged user
+        run: |
+          if [[ $GITHUB_REF == refs/tags/[vV]* ]]; then
+            if [[ ! $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo 'Release tags must match vMAJOR.MINOR.PATCH' >&2
+              exit 1
+            fi
+            export CAT_CURSOR_VERSION=${GITHUB_REF_NAME#v}
+          fi
+          runuser -u builder -- makepkg --noconfirm
+          package=$(runuser -u builder -- makepkg --packagelist)
+          pacman -Qip "$package"
+          mv "$package" cat-cursor-x86_64.pkg.tar.zst
+          sha256sum cat-cursor-x86_64.pkg.tar.zst > cat-cursor-x86_64.pkg.tar.zst.sha256
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: arch-linux
+          path: linux/cat-cursor-x86_64.pkg.tar.zst*
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch-linux
+      - name: Verify and publish the package and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c cat-cursor-x86_64.pkg.tar.zst.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Cat Cursor $GITHUB_REF_NAME for Arch Linux" --generate-notes --latest \
+            cat-cursor-x86_64.pkg.tar.zst cat-cursor-x86_64.pkg.tar.zst.sha256
