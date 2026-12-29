@@ -1,0 +1,37 @@
+# Build from the local checkout, including changes not committed yet.
+pkgname=cat-cursor
+pkgver=${CAT_CURSOR_VERSION:-1.4.0}
+pkgrel=1
+pkgdesc='Animated pointer companion for Hyprland and niri'
+arch=('x86_64')
+options=('!debug')
+url='https://github.com/kr0sh512/cat-cursor'
+license=('LicenseRef-All-Rights-Reserved')
+depends=('dotnet-runtime-10.0' 'gtk3' 'gtk-layer-shell' 'libepoxy' 'libpipewire>=1:1.4.8'
+         'libcanberra' 'libevdev' 'systemd-libs' 'json-c' 'glib2' 'glibc' 'cairo' 'pango')
+optdepends=('niri: ScreenCast cursor metadata backend' 'hyprland: cursorpos IPC backend'
+            'pipewire: required for niri' 'noto-fonts-emoji: frog character')
+makedepends=('dotnet-sdk-10.0' 'shaderc' 'spirv-cross')
+checkdepends=('desktop-file-utils')
+
+prepare() {
+    mkdir -p linux windows Languages Sounds
+    cp "$startdir"/{*.c,*.h,Program.cs,CatCursor.csproj,Makefile,cat-cursor,cat-cursor.desktop,cat-cursor.svg} linux/
+    cp "$startdir"/../windows/{Maths,Pose,Rig,Style,Follower,Toys}.cs "$startdir"/../windows/cat.hlsl windows/
+    cp "$startdir"/../Languages/*.json Languages/
+    cp "$startdir"/../Sounds/*.wav Sounds/
+}
+
+build() {
+    export DOTNET_CLI_HOME="$srcdir/.dotnet"
+    make -C linux VERSION="$pkgver"
+}
+
+check() {
+    desktop-file-validate linux/cat-cursor.desktop
+    linux/bin/release/cat-cursor --help
+}
+
+package() {
+    make -C linux VERSION="$pkgver" PREFIX=/usr DESTDIR="$pkgdir" install
+}
