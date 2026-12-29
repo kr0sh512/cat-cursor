@@ -1,6 +1,10 @@
 # Cat Cursor
 
-Your mouse pointer, replaced by a little cat that runs after your mouse. Or a fox. Or a bunny.
+A little cat that runs after your mouse. Or a fox. Or a bunny.
+
+This fork adds **Linux support on Wayland** for **Hyprland** and **niri**. On Linux, your pet follows the system pointer without replacing it or getting in the way of clicks.
+
+**[Download for Arch Linux](https://github.com/kr0sh512/cat-cursor/releases/latest/download/cat-cursor-x86_64.pkg.tar.zst)** · x86_64 · [SHA256](https://github.com/kr0sh512/cat-cursor/releases/latest/download/cat-cursor-x86_64.pkg.tar.zst.sha256) · [Install on Arch](#install-on-arch-linux) · [Build on other Linux distributions](#build-on-linux)
 
 ![Characters running and talking](docs/demo.gif)
 
@@ -12,9 +16,9 @@ Your mouse pointer, replaced by a little cat that runs after your mouse. Or a fo
 
 ## Linux (Wayland)
 
-**[Download the latest Arch Linux package (x86_64)](https://github.com/kr0sh512/cat-cursor/releases/latest/download/cat-cursor-x86_64.pkg.tar.zst)** · [SHA256](https://github.com/kr0sh512/cat-cursor/releases/latest/download/cat-cursor-x86_64.pkg.tar.zst.sha256)
+### Install on Arch Linux
 
-Install or update from GitHub Releases:
+Install or update the x86_64 package from GitHub Releases:
 
 ```bash
 base=https://github.com/kr0sh512/cat-cursor/releases/latest/download
@@ -27,7 +31,9 @@ sudo pacman -U "./$pkg"
 
 The checksum detects a corrupted download, not a forged release. The package is not signed. To build it locally instead, install `base-devel` and run `cd linux && makepkg -si` from this checkout.
 
-Launch **Cat Cursor** from the app menu or run `cat-cursor`.
+### Run on Hyprland or niri
+
+Launch **Cat Cursor** from the app menu or run `cat-cursor`. Both compositors require OpenGL 4.3 for the overlay.
 
 * **Hyprland:** starts following the pointer using the compositor's `cursorpos` IPC.
 * **niri 26.04:** choose **Turn on** to allow local PipeWire ScreenCast streams on all active monitors. This requires a niri session with the Mutter ScreenCast D-Bus service and PipeWire 1.4.8 or newer. The compositor renders screen frames and shows a casting indicator. Cat Cursor only reads pointer metadata; it never maps, stores or sends screen pixels. **Turn off** or quit to stop the streams.
@@ -36,9 +42,20 @@ Choose a character, size, toy, naps and sounds in the window. **Hide Cat Cursor*
 
 For a compositor startup command use `cat-cursor --background` on Hyprland, or `cat-cursor --background --allow-screencast` on niri if you consent to casting each time. `cat-cursor --quit` stops it.
 
-The click-through overlay needs OpenGL 4.3. It leaves the system pointer visible and does not change your cursor theme. Mouse taps, dragging and scrolling are optional: they work only with existing read access to mouse event devices. No root access, keyboard monitoring or input grabs are needed. The Linux controls cover the built-in characters, not the Mac/Windows style editor or throwable yarn.
+Mouse taps, dragging and scrolling are optional: they work only with existing read access to mouse event devices. No root access, keyboard monitoring or input grabs are needed. Linux supports all 12 built-in characters, but not the Mac/Windows style editor or throwable yarn.
 
-To build without packaging, use `./build.sh` and run `linux/bin/release/cat-cursor`. For a system install use `sudo make -C linux install` (default prefix `/usr/local`). Build dependencies: GNU Make 4.3+, a C compiler, pkg-config, .NET 10 SDK, `glslc` and `spirv-cross`, plus development files for GTK 3, gtk-layer-shell, libepoxy, PipeWire, json-c, libevdev, libudev and libcanberra.
+### Build on Linux
+
+You can build from source without `pacman` or `makepkg`. Install GNU Make 4.3+, a C compiler, pkg-config, the .NET 10 SDK, `glslc` and `spirv-cross`, plus development files for GTK 3, gtk-layer-shell, libepoxy, PipeWire, json-c, libevdev, libudev and libcanberra.
+
+From the repository root:
+
+```bash
+./build.sh
+linux/bin/release/cat-cursor
+```
+
+To install the app and its desktop entry system-wide, run `sudo make -C linux install` (default prefix `/usr/local`).
 
 ### Publishing an Arch release
 
@@ -59,7 +76,7 @@ There is nothing else to install. The cat's icon sits next to the clock, and Con
 
 ## Turning it off
 
-The app asks for no permissions and never goes online. On a Mac, to turn the cat off, press Control-Option-Command-C or use its menu bar icon. Quitting brings your normal arrow back.
+On Linux, use **Turn off** in the settings window or run `cat-cursor --quit`. On a Mac, press Control-Option-Command-C or use the menu bar icon. On Windows, press Control-Alt-Shift-C or use the tray icon.
 
 ## What it does
 
@@ -105,7 +122,9 @@ The settings come in two designs, red yarn and golden cat parts. Switch between 
 
 ## Build it yourself
 
-`./build.sh` builds the app, zips it and installs it in `~/Applications`. It needs Xcode's command line tools and nothing else.
+On Linux, see [Build on Linux](#build-on-linux) or use the [Arch Linux PKGBUILD](linux/PKGBUILD).
+
+On a Mac, `./build.sh` builds the app, zips it and installs it in `~/Applications`. It needs Xcode's command line tools and nothing else.
 
 | File | What's in it |
 |---|---|
